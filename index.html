@@ -9,13 +9,7 @@ h1{font-size:clamp(28px,7.5vw,44px);line-height:1.25;margin:10px 0 8px}
 .card{background:rgba(255,255,255,.97);color:#2b2140;border-radius:28px;padding:22px 16px;margin-top:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .progress{height:16px;background:#e7e0f5;border-radius:99px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#ff8fb3,#ffb84d);width:0;transition:.3s}
 .qnum{font-weight:800;color:#7a5af8;margin-top:14px;font-size:18px}
-.q{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.35;margin:6px 0 4px}
-.interviewer{display:flex;align-items:flex-end;gap:12px;text-align:left;margin:16px 0 6px}
-.interviewer img{width:104px;height:104px;object-fit:cover;border-radius:50%;border:4px solid #ff8fb3;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .45s ease both}
-.bubble{position:relative;flex:1;background:#fff2f7;border:3px solid #ffd1e0;border-radius:24px;padding:14px 16px}
-.bubble:before{content:"";position:absolute;left:-14px;bottom:26px;border:7px solid transparent;border-right-color:#ffd1e0}
-.speaker{display:inline-block;background:#2b2140;color:#fff;font-weight:900;border-radius:99px;padding:4px 14px;font-size:16px;letter-spacing:1px}
-.role{font-size:14px;font-weight:800;color:#7a5af8;margin-left:8px}
+.q{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.35;margin:10px 0 18px}
 .opts{display:grid;grid-template-columns:1fr;gap:14px}
 button{font:inherit;cursor:pointer;border:0;border-radius:24px;padding:20px 16px;font-size:clamp(21px,5.6vw,27px);font-weight:900;background:#fff2f7;color:#3a245e;border:3px solid #ffd1e0;min-height:84px;width:100%}
 button:active{transform:scale(.98);background:#ffe3ee}
@@ -34,25 +28,21 @@ button:active{transform:scale(.98);background:#ffe3ee}
 .saveRow{display:grid;gap:12px;margin-top:16px}
 a.save{display:block;text-decoration:none;border-radius:24px;padding:20px 16px;font-size:22px;font-weight:900;background:#2b2140;color:#fff}
 a.save.sub2{background:#fff;color:#2b2140;border:3px solid #2b2140}
-.qrbox{background:#fff7fb;border:4px dashed #ff7aa8;border-radius:26px;padding:18px 12px;margin-top:18px}.qrbox img{width:min(300px,80vw);background:#fff;border-radius:16px}.qrbox .big{font-size:clamp(22px,6vw,28px);font-weight:900;line-height:1.5;color:#c2185b}
-input.word{width:100%;font:inherit;font-size:28px;font-weight:900;text-align:center;padding:20px 12px;border:4px solid #ffd1e0;border-radius:24px;color:#2b2140;background:#fff7fb}.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}.chips button{width:auto;min-height:56px;font-size:19px;padding:10px 18px}.bigword{font-size:clamp(30px,8vw,44px);font-weight:900;color:#c2185b;line-height:1.4;margin:10px 0}.lyric{background:#2b2140;color:#fff;border-radius:24px;padding:20px 14px;margin:16px 0}.lyric .bigword{color:#ffd166}.badge{display:inline-block;background:#ff7aa8;color:#fff;font-weight:900;border-radius:99px;padding:8px 18px;font-size:17px}
-</style><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script></head><body><main class="wrap">
+.badge{display:inline-block;background:#ff7aa8;color:#fff;font-weight:900;border-radius:99px;padding:8px 18px;font-size:17px}
+</style></head><body><main class="wrap">
 <div id="top">
 <h1>あなただけのキャラクターを作って<br>3人のアイドルとバンドで共演しよう！</h1>
 <p class="sub">質問は5つだけ。あなたの答えから世界にひとつだけのオリジナルキャラクターが生まれて、アイドルバンド KARDIVEX の3人と一緒にステージで踊ります。</p>
 <img class="hero" src="assets/kardivex3.jpg?v=3" alt="KARDIVEXの3人">
 </div>
 <section class="card" id="startCard">
-<p class="desc">KARDIVEXの3人が順番に質問するよ。<br>どんな相棒が生まれるかは、答えてからのお楽しみ。<br>音が出るので、まわりに気をつけてね。</p>
+<p class="desc">どんな相棒が生まれるかは、答えてからのお楽しみ。<br>音が出るので、まわりに気をつけてね。</p>
 <button class="start" onclick="start()">はじめる</button>
 </section>
 <section class="card hidden" id="quiz">
 <div class="progress"><div class="bar" id="bar"></div></div>
 <div class="qnum" id="qnum"></div>
-<div class="interviewer">
-<img id="speakerImg" src="assets/aira.jpg" alt="質問するメンバー">
-<div class="bubble"><span class="speaker" id="speakerName">AIRA</span><span class="role" id="speakerRole"></span><div class="q" id="qtext"></div></div>
-</div>
+<div class="q" id="qtext"></div>
 <div class="voiceRow">
 <button onclick="speakCurrent()">🔊 もう一度聞く</button>
 <button onclick="stopSpeak()">音を止める</button>
@@ -75,29 +65,24 @@ const chars={
  moon:{name:'三日月ゆりかごの子',desc:'眠る前にそっと寄り添う、やさしい夜の相棒です。'}};
 const questions=[
  {q:'今の気分はどれに近い？',o:[['元気いっぱい！',['lantern','music','tapioca']],['のんびりしたい',['island','book','moon']],['夢みたいにわくわく',['comet','snow','moon']],['ほっとあたたかい',['mushroom','rain','tapioca']]]},
- {q:'どんな性格の相棒がいい？',o:[['みんなを引っぱる元気な子',['lantern','music','comet']],['やさしく見守ってくれる子',['island','rain','mushroom']],['知りたいことがいっぱいの子',['book','comet','snow']],['マイペースで眠そうな子',['moon','book','rain']]]},
- {q:'どんな音楽で踊りたい？',o:[['かっこいいロック',['music','lantern','comet']],['やさしい癒しの音',['island','rain','moon']],['物語みたいな音楽',['book','snow','mushroom']],['楽しいポップ',['tapioca','music','rain']]]},
- {q:'歌詞に入れたい言葉を1つ教えて！',free:true},
- {q:'どのステージで共演したい？',o:[['お祭りのステージ',['lantern','music']],['森の中のステージ',['island','mushroom','book']],['雪のステージ',['snow','moon','comet']],['かわいいカフェ',['tapioca','book','rain']]]}];
-let step=0,answers=[],voiceOn=true,lyricWord='',partnerName='',resultKey='';
-const members=[
- {name:'AIRA',role:'ボーカル・ギター',img:'assets/aira.jpg',pitch:1.35,rate:1.0,intro:'AIRAだよ！'},
- {name:'REIKA',role:'ベース',img:'assets/reika.jpg',pitch:1.05,rate:.92,intro:'REIKAだよ。'},
- {name:'YURA',role:'ドラム',img:'assets/yura.jpg',pitch:1.55,rate:1.08,intro:'YURAだよ！'}];
-function member(){return members[step%members.length]}
-function speak(text,m){
+ {q:'あなたはどんな性格？',o:[['みんなを引っぱる',['lantern','music','comet']],['やさしく見守る',['island','rain','mushroom']],['知りたいことがいっぱい',['book','comet','snow']],['マイペースで眠い',['moon','book','rain']]]},
+ {q:'好きな色や景色は？',o:[['緑の森と滝',['island','mushroom']],['星空と夜',['comet','moon','snow']],['夕焼けのあたたかい色',['lantern','tapioca','mushroom']],['虹色',['rain','music','tapioca','book']]]},
+ {q:'どんな音楽が好き？',o:[['かっこいいロック',['music','lantern','comet']],['やさしい癒しの音',['island','rain','moon']],['物語みたいな音楽',['book','snow','mushroom']],['楽しいポップ',['tapioca','music','rain']]]},
+ {q:'どのステージで踊りたい？',o:[['お祭りのステージ',['lantern','music']],['森の中のステージ',['island','mushroom','book']],['雪のステージ',['snow','moon','comet']],['かわいいカフェ',['tapioca','book','rain']]]}];
+let step=0,answers=[],voiceOn=true;
+function speak(text){
  if(!voiceOn||!('speechSynthesis' in window))return;
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(text);
- u.lang='ja-JP';u.rate=m?m.rate:.95;u.pitch=m?m.pitch:1.25;
+ u.lang='ja-JP';u.rate=.95;u.pitch=1.25;
  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
  if(v)u.voice=v;
  speechSynthesis.speak(u);
 }
-function speakCurrent(){voiceOn=true;const m=member();speak(m.intro+questions[step].q,m)}
+function speakCurrent(){voiceOn=true;speak(questions[step].q)}
 function stopSpeak(){voiceOn=false;if('speechSynthesis' in window)speechSynthesis.cancel()}
 function start(){
- step=0;answers=[];lyricWord='';partnerName='';voiceOn=true;
+ step=0;answers=[];voiceOn=true;
  document.getElementById('top').classList.add('hidden');
  show('quiz');render();
 }
@@ -106,98 +91,37 @@ function render(){
  const Q=questions[step];
  document.getElementById('bar').style.width=(step/questions.length*100)+'%';
  document.getElementById('qnum').textContent='質問 '+(step+1)+' / '+questions.length;
- const m=member();
- document.getElementById('speakerImg').src=m.img;
- document.getElementById('speakerImg').alt=m.name;
- document.getElementById('speakerName').textContent=m.name;
- document.getElementById('speakerRole').textContent=m.role;
  document.getElementById('qtext').textContent=Q.q;
  document.getElementById('back').style.visibility=step?'visible':'hidden';
- if(Q.free){
-  document.getElementById('opts').innerHTML='<p class="desc">あなたの名前でも、好きな言葉でもOK。<br>この言葉が、相棒の歌に入ります。</p><input class="word" id="wordInput" maxlength="20" placeholder="例：ゆうき、ありがとう、夢" value="'+escapeHtml(lyricWord)+'"><div class="chips">'+['夢','ありがとう','大好き','がんばる','笑顔','未来'].map(w=>'<button onclick="setWord(\''+w+'\')">'+w+'</button>').join('')+'</div><button class="start" onclick="chooseWord()">🎤 マイクで言う</button><button class="start" onclick="submitWord()">この言葉で決める！</button>';
- }else{
-  document.getElementById('opts').innerHTML=Q.o.map((o,i)=>'<button onclick="choose('+i+')">'+o[0]+'</button>').join('');
- }
+ document.getElementById('opts').innerHTML=Q.o.map((o,i)=>'<button onclick="choose('+i+')">'+o[0]+'</button>').join('');
  window.scrollTo({top:0});
- speak(m.intro+Q.q,m);
-}
-function escapeHtml(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setWord(w){document.getElementById('wordInput').value=w}
-function chooseWord(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){alert('このブラウザでは音声入力が使えません。文字で入れてね。');return}
- stopSpeak();voiceOn=true;
- const r=new SR();r.lang='ja-JP';r.interimResults=false;
- r.onresult=e=>{document.getElementById('wordInput').value=e.results[0][0].transcript.replace(/[。、！？]/g,'')};
- r.onerror=()=>alert('聞き取れませんでした。もう一度か、文字で入れてね。');
- r.start();
-}
-function submitWord(){
- const v=document.getElementById('wordInput').value.trim();
- if(!v){alert('言葉を1つ入れてね。名前でも好きな言葉でもOK！');return}
- lyricWord=v;answers[step]=-1;step++;step<questions.length?render():finish();
+ speak(Q.q);
 }
 function choose(i){answers[step]=i;step++;step<questions.length?render():finish()}
 function back(){if(step>0){step--;render()}}
 function finish(){
  const score={};Object.keys(chars).forEach(k=>score[k]=0);
- answers.forEach((a,i)=>{if(a>=0&&questions[i].o)questions[i].o[a][1].forEach((k,j)=>score[k]+=3-j)});
- const key=Object.keys(chars).sort((a,b)=>score[b]-score[a])[0];
- resultKey=key;showReveal(key);
- speak('やったね！あなたの答えから相棒が生まれました。'+chars[key].name+'だよ。名前を付けてあげてね。',members[0]);
-}
-function showReveal(key){
- const c=chars[key];
+ answers.forEach((a,i)=>questions[i].o[a][1].forEach((k,j)=>score[k]+=3-j));
+ const key=Object.keys(chars).sort((a,b)=>score[b]-score[a])[0],c=chars[key];
  document.getElementById('result').innerHTML=
-  '<div class="sparkle">✨⭐🎉⭐✨</div>'+
-  '<div class="badge">あなたの答えから相棒が生まれました！</div>'+
+  '<div class="sparkle">✨⭐✨</div>'+
+  '<div class="badge">あなただけの相棒が生まれました</div>'+
   '<p><img class="char" src="assets/'+key+'.webp" alt="'+c.name+'"></p>'+
   '<div class="name">'+c.name+'</div>'+
   '<p class="desc">'+c.desc+'</p>'+
-  '<div class="lyric"><div>あなたの言葉</div><div class="bigword">「'+escapeHtml(lyricWord)+'」</div><div>この言葉が、相棒の歌に入ります。</div></div>'+
-  '<p class="desc"><b>この子に名前を付けてあげて！</b><br>付けた名前は、プレゼントにも入ります。</p>'+
-  '<input class="word" id="nameInput" maxlength="20" placeholder="相棒の名前">'+
-  '<div class="chips">'+['ぽんちゃん','きらり','もも','そら'].map(w=>'<button onclick="document.getElementById(\'nameInput\').value=\''+w+'\'">'+w+'</button>').join('')+'</div>'+
-  '<button class="start" onclick="decideName()">名前を決めて共演を見る！</button>';
- show('result');window.scrollTo({top:0});
-}
-function decideName(){
- const v=document.getElementById('nameInput').value.trim();
- if(!v){alert('相棒の名前を付けてね！');return}
- partnerName=v;
- showResult(resultKey,false);
- speak(partnerName+'、誕生おめでとう！KARDIVEXの3人との共演を見てみよう。',members[0]);
-}
-function showResult(key,presentMode){
- const c=chars[key];
- document.getElementById('top').classList.add('hidden');
- const displayName=partnerName||c.name;
- const presentUrl=location.origin+location.pathname+'?present='+key+'&name='+encodeURIComponent(partnerName)+'&word='+encodeURIComponent(lyricWord);
- const qr=presentMode?'':'<div class="qrbox"><div class="big">あなたのスマホでこのQRを読み取ってね。<br>'+escapeHtml(displayName)+'との動画は、あなただけのプレゼントです！</div><p><canvas id="qrCanvas" width="300" height="300" style="width:min(300px,80vw);background:#fff;border-radius:16px"></canvas></p><p class="desc">読み取ると、名前とあなたの言葉入りのプレゼントページが開きます。</p></div>';
- document.getElementById('result').innerHTML=
-  '<div class="sparkle">✨⭐✨</div>'+
-  '<div class="badge">'+(presentMode?'あなただけへの特別なプレゼントです':'世界にひとつ、あなただけの相棒が生まれました')+'</div>'+
-  '<p><img class="char" src="assets/'+key+'.webp" alt="'+c.name+'"></p>'+
-  '<div class="name">'+escapeHtml(displayName)+'</div>'+
-  '<p class="desc">'+(partnerName?c.name+'に、あなたが名前を付けました。':'')+c.desc+'</p>'+
-  (lyricWord?'<div class="lyric"><div>あなたの言葉が入った歌</div><div class="bigword">「'+escapeHtml(lyricWord)+'」</div><div>'+escapeHtml(displayName)+'とKARDIVEXの、あなただけのステージです。</div></div>':'')+
-  qr+
   '<video src="video/'+key+'.mp4" poster="assets/'+key+'-stage.webp" controls autoplay muted loop playsinline></video>'+
   '<p class="desc">KARDIVEXの3人との共演動画が完成しました！</p>'+
   '<div class="saveRow">'+
   '<a class="save" href="video/'+key+'.mp4" download>共演動画を保存する</a>'+
   '<a class="save sub2" href="assets/'+key+'-stage.webp" download>共演の写真を保存する</a>'+
-  (presentMode?'<button class="again" onclick="nextPerson()">自分でも作ってみる</button>':'')+
+  '<button class="again" onclick="nextPerson()">次の人へ</button>'+
   '</div>';
  show('result');window.scrollTo({top:0});
- if(!presentMode&&window.QRCode){QRCode.toCanvas(document.getElementById('qrCanvas'),presentUrl,{width:300,margin:2})}
+ speak('あなただけの相棒、'+c.name+'が生まれました。KARDIVEXの3人との共演を見てみよう。');
 }
 function nextPerson(){
  stopSpeak();
  document.getElementById('top').classList.remove('hidden');
  show('startCard');window.scrollTo({top:0});
 }
-const params=new URLSearchParams(location.search);
-const presentKey=params.get('present');
-if(presentKey&&chars[presentKey]){partnerName=params.get('name')||'';lyricWord=params.get('word')||'';showResult(presentKey,true);}
 </script></body></html>
