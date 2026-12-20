@@ -9,7 +9,13 @@ h1{font-size:clamp(28px,7.5vw,44px);line-height:1.25;margin:10px 0 8px}
 .card{background:rgba(255,255,255,.97);color:#2b2140;border-radius:28px;padding:22px 16px;margin-top:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .progress{height:16px;background:#e7e0f5;border-radius:99px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#ff8fb3,#ffb84d);width:0;transition:.3s}
 .qnum{font-weight:800;color:#7a5af8;margin-top:14px;font-size:18px}
-.q{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.35;margin:10px 0 18px}
+.q{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.35;margin:6px 0 4px}
+.interviewer{display:flex;align-items:flex-end;gap:12px;text-align:left;margin:16px 0 6px}
+.interviewer img{width:104px;height:104px;object-fit:cover;border-radius:50%;border:4px solid #ff8fb3;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .45s ease both}
+.bubble{position:relative;flex:1;background:#fff2f7;border:3px solid #ffd1e0;border-radius:24px;padding:14px 16px}
+.bubble:before{content:"";position:absolute;left:-14px;bottom:26px;border:7px solid transparent;border-right-color:#ffd1e0}
+.speaker{display:inline-block;background:#2b2140;color:#fff;font-weight:900;border-radius:99px;padding:4px 14px;font-size:16px;letter-spacing:1px}
+.role{font-size:14px;font-weight:800;color:#7a5af8;margin-left:8px}
 .opts{display:grid;grid-template-columns:1fr;gap:14px}
 button{font:inherit;cursor:pointer;border:0;border-radius:24px;padding:20px 16px;font-size:clamp(21px,5.6vw,27px);font-weight:900;background:#fff2f7;color:#3a245e;border:3px solid #ffd1e0;min-height:84px;width:100%}
 button:active{transform:scale(.98);background:#ffe3ee}
@@ -37,13 +43,16 @@ a.save.sub2{background:#fff;color:#2b2140;border:3px solid #2b2140}
 <img class="hero" src="assets/kardivex3.jpg?v=3" alt="KARDIVEXの3人">
 </div>
 <section class="card" id="startCard">
-<p class="desc">どんな相棒が生まれるかは、答えてからのお楽しみ。<br>音が出るので、まわりに気をつけてね。</p>
+<p class="desc">KARDIVEXの3人が順番に質問するよ。<br>どんな相棒が生まれるかは、答えてからのお楽しみ。<br>音が出るので、まわりに気をつけてね。</p>
 <button class="start" onclick="start()">はじめる</button>
 </section>
 <section class="card hidden" id="quiz">
 <div class="progress"><div class="bar" id="bar"></div></div>
 <div class="qnum" id="qnum"></div>
-<div class="q" id="qtext"></div>
+<div class="interviewer">
+<img id="speakerImg" src="assets/aira.jpg" alt="質問するメンバー">
+<div class="bubble"><span class="speaker" id="speakerName">AIRA</span><span class="role" id="speakerRole"></span><div class="q" id="qtext"></div></div>
+</div>
 <div class="voiceRow">
 <button onclick="speakCurrent()">🔊 もう一度聞く</button>
 <button onclick="stopSpeak()">音を止める</button>
@@ -71,16 +80,21 @@ const questions=[
  {q:'どんな音楽が好き？',o:[['かっこいいロック',['music','lantern','comet']],['やさしい癒しの音',['island','rain','moon']],['物語みたいな音楽',['book','snow','mushroom']],['楽しいポップ',['tapioca','music','rain']]]},
  {q:'どのステージで踊りたい？',o:[['お祭りのステージ',['lantern','music']],['森の中のステージ',['island','mushroom','book']],['雪のステージ',['snow','moon','comet']],['かわいいカフェ',['tapioca','book','rain']]]}];
 let step=0,answers=[],voiceOn=true;
-function speak(text){
+const members=[
+ {name:'AIRA',role:'ボーカル・ギター',img:'assets/aira.jpg',pitch:1.35,rate:1.0,intro:'AIRAだよ！'},
+ {name:'REIKA',role:'ベース',img:'assets/reika.jpg',pitch:1.05,rate:.92,intro:'REIKAだよ。'},
+ {name:'YURA',role:'ドラム',img:'assets/yura.jpg',pitch:1.55,rate:1.08,intro:'YURAだよ！'}];
+function member(){return members[step%members.length]}
+function speak(text,m){
  if(!voiceOn||!('speechSynthesis' in window))return;
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(text);
- u.lang='ja-JP';u.rate=.95;u.pitch=1.25;
+ u.lang='ja-JP';u.rate=m?m.rate:.95;u.pitch=m?m.pitch:1.25;
  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
  if(v)u.voice=v;
  speechSynthesis.speak(u);
 }
-function speakCurrent(){voiceOn=true;speak(questions[step].q)}
+function speakCurrent(){voiceOn=true;const m=member();speak(m.intro+questions[step].q,m)}
 function stopSpeak(){voiceOn=false;if('speechSynthesis' in window)speechSynthesis.cancel()}
 function start(){
  step=0;answers=[];voiceOn=true;
@@ -92,11 +106,16 @@ function render(){
  const Q=questions[step];
  document.getElementById('bar').style.width=(step/questions.length*100)+'%';
  document.getElementById('qnum').textContent='質問 '+(step+1)+' / '+questions.length;
+ const m=member();
+ document.getElementById('speakerImg').src=m.img;
+ document.getElementById('speakerImg').alt=m.name;
+ document.getElementById('speakerName').textContent=m.name;
+ document.getElementById('speakerRole').textContent=m.role;
  document.getElementById('qtext').textContent=Q.q;
  document.getElementById('back').style.visibility=step?'visible':'hidden';
  document.getElementById('opts').innerHTML=Q.o.map((o,i)=>'<button onclick="choose('+i+')">'+o[0]+'</button>').join('');
  window.scrollTo({top:0});
- speak(Q.q);
+ speak(m.intro+Q.q,m);
 }
 function choose(i){answers[step]=i;step++;step<questions.length?render():finish()}
 function back(){if(step>0){step--;render()}}
@@ -105,7 +124,7 @@ function finish(){
  answers.forEach((a,i)=>questions[i].o[a][1].forEach((k,j)=>score[k]+=3-j));
  const key=Object.keys(chars).sort((a,b)=>score[b]-score[a])[0];
  showResult(key,false);
- speak('あなただけの相棒、'+chars[key].name+'が生まれました。KARDIVEXの3人との共演を見てみよう。');
+ speak('やったね！あなただけの相棒、'+chars[key].name+'が生まれました。KARDIVEXの3人との共演を見てみよう。',members[0]);
 }
 function showResult(key,presentMode){
  const c=chars[key];
