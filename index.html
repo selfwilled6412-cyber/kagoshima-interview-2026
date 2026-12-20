@@ -1,0 +1,59 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>相棒を見つけよう | 鹿児島クリエイター体験DAY</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;background:linear-gradient(160deg,#1b1040,#3b1d6e 55%,#0e2a4a);color:#fff;min-height:100vh}
+.wrap{max-width:900px;margin:auto;padding:24px 18px 48px;text-align:center}
+h1{font-size:clamp(30px,6vw,52px);margin:18px 0 8px}.sub{font-size:clamp(17px,3vw,22px);opacity:.92;line-height:1.6}
+.card{background:rgba(255,255,255,.96);color:#2b2140;border-radius:28px;padding:28px 22px;margin-top:24px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.progress{height:14px;background:#e7e0f5;border-radius:99px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#ff8fb3,#ffb84d);width:0;transition:.3s}
+.qnum{font-weight:700;color:#7a5af8;margin-top:14px}.q{font-size:clamp(26px,5vw,40px);font-weight:800;line-height:1.35;margin:10px 0 22px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){.opts{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer;border:0;border-radius:22px;padding:22px 18px;font-size:clamp(20px,3.5vw,27px);font-weight:800;background:#fff2f7;color:#3a245e;border:3px solid #ffd1e0;min-height:92px}
+button:hover,button:focus{background:#ffe3ee;transform:translateY(-2px)}button:active{transform:scale(.98)}
+.start,.again{background:linear-gradient(90deg,#ff7aa8,#ffb84d);color:#fff;border:0;width:min(520px,100%);font-size:28px}
+.hero{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}.hero img{width:76px;height:76px;object-fit:cover;border-radius:20px;background:#fff}
+.result img.char{width:min(340px,80vw);border-radius:24px;background:#fff}
+.result img.stage,.result video{width:min(420px,88vw);border-radius:24px;margin-top:16px;background:#000}
+.name{font-size:clamp(32px,6vw,48px);font-weight:900;margin:8px}.desc{font-size:20px;line-height:1.7}
+.hidden{display:none}.back{background:none;border:0;color:#7a5af8;font-size:17px;min-height:auto;padding:10px}
+</style></head><body><main class="wrap">
+<h1>あなたの相棒を見つけよう</h1><p class="sub">5つの質問に答えるだけ。<br>答えから、あなたにぴったりの相棒が決まります。</p>
+<div class="hero" id="hero"></div>
+<section class="card" id="startCard"><p class="desc">相棒が決まったら、KARDIVEXの3人との共演を見てみよう。</p><button class="start" onclick="start()">はじめる</button></section>
+<section class="card hidden" id="quiz"><div class="progress"><div class="bar" id="bar"></div></div><div class="qnum" id="qnum"></div><div class="q" id="qtext"></div><div class="opts" id="opts"></div><button class="back" id="back" onclick="back()">← ひとつ戻る</button></section>
+<section class="card hidden result" id="result"></section>
+</main><script>
+const chars={
+ island:{name:'浮かぶ島の子',desc:'のんびり屋さんで、自然が大好き。そばにいるとほっとする相棒です。'},
+ comet:{name:'彗星の子',desc:'夢に向かってまっすぐ進む、きらきらした相棒です。'},
+ book:{name:'本の子',desc:'物語が大好きで、静かに寄り添ってくれる相棒です。'},
+ lantern:{name:'提灯の子',desc:'お祭りみたいに明るく、みんなを元気にする相棒です。'},
+ rain:{name:'雨雲の子',desc:'やさしくて、雨上がりの虹みたいに心を晴らす相棒です。'},
+ mushroom:{name:'きのこの家の子',desc:'あたたかいおうちみたいに、安心できる相棒です。'},
+ music:{name:'音符の子',desc:'リズムにのって踊るのが大好きな、元気な相棒です。'},
+ snow:{name:'スノードームの子',desc:'きらきらした冬の世界を運んでくる、夢いっぱいの相棒です。'},
+ tapioca:{name:'タピオカの子',desc:'あまくて楽しいことが大好きな、にこにこの相棒です。'},
+ moon:{name:'三日月ゆりかごの子',desc:'眠る前にそっと寄り添う、やさしい夜の相棒です。'}};
+const questions=[
+ {q:'今の気分はどれに近い？',o:[['元気いっぱい！',['lantern','music','tapioca']],['のんびりしたい',['island','book','moon']],['夢みたいにわくわく',['comet','snow','moon']],['ほっとあたたかい',['mushroom','rain','tapioca']]]},
+ {q:'あなたはどんな性格？',o:[['みんなを引っぱる',['lantern','music','comet']],['やさしく見守る',['island','rain','mushroom']],['知りたいことがいっぱい',['book','comet','snow']],['マイペースで眠い',['moon','book','rain']]]},
+ {q:'好きな色や景色は？',o:[['緑の森と滝',['island','mushroom']],['星空と夜',['comet','moon','snow']],['夕焼けのあたたかい色',['lantern','tapioca','mushroom']],['虹色',['rain','music','tapioca','book']]]},
+ {q:'どんな音楽が好き？',o:[['かっこいいロック',['music','lantern','comet']],['やさしい癒しの音',['island','rain','moon']],['物語みたいな音楽',['book','snow','mushroom']],['楽しいポップ',['tapioca','music','rain']]]},
+ {q:'どのステージで踊りたい？',o:[['お祭りのステージ',['lantern','music']],['森の中のステージ',['island','mushroom','book']],['雪のステージ',['snow','moon','comet']],['かわいいカフェ',['tapioca','book','rain']]]}];
+let step=0,answers=[];
+document.getElementById('hero').innerHTML=Object.keys(chars).map(k=>`<img src="assets/${k}.webp" alt="${chars[k].name}">`).join('');
+function start(){step=0;answers=[];show('quiz');render()}
+function show(id){['startCard','quiz','result'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+function render(){const Q=questions[step];document.getElementById('bar').style.width=(step/questions.length*100)+'%';
+ document.getElementById('qnum').textContent=`質問 ${step+1} / ${questions.length}`;
+ document.getElementById('qtext').textContent=Q.q;
+ document.getElementById('back').style.visibility=step?'visible':'hidden';
+ document.getElementById('opts').innerHTML=Q.o.map((o,i)=>`<button onclick="choose(${i})">${o[0]}</button>`).join('')}
+function choose(i){answers[step]=i;step++;step<questions.length?render():finish()}
+function back(){if(step>0){step--;render()}}
+function finish(){const score={};Object.keys(chars).forEach(k=>score[k]=0);
+ answers.forEach((a,i)=>questions[i].o[a][1].forEach((k,j)=>score[k]+=3-j));
+ const key=Object.keys(chars).sort((a,b)=>score[b]-score[a])[0],c=chars[key];
+ const video=`<video src="video/${key}.mp4" poster="assets/${key}-stage.webp" controls autoplay muted loop playsinline></video><p class="desc">KARDIVEXの3人との共演動画が完成しました！</p>`;
+ document.getElementById('result').innerHTML=`<div class="qnum">あなたの答えから相棒が決まりました</div><img class="char" src="assets/${key}.webp" alt="${c.name}"><div class="name">${c.name}</div><p class="desc">${c.desc}</p>${video}<p><button class="again" onclick="start()">次の人へ（はじめから）</button></p>`;
+ show('result');window.scrollTo({top:0,behavior:'smooth'})}
+</script></body></html>
