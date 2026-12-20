@@ -29,6 +29,7 @@ button:active{transform:scale(.98);background:#ffe3ee}
 a.save{display:block;text-decoration:none;border-radius:24px;padding:20px 16px;font-size:22px;font-weight:900;background:#2b2140;color:#fff}
 a.save.sub2{background:#fff;color:#2b2140;border:3px solid #2b2140}
 .badge{display:inline-block;background:#ff7aa8;color:#fff;font-weight:900;border-radius:99px;padding:8px 18px;font-size:17px}
+.qrbox{background:#fff7fb;border:4px dashed #ff7aa8;border-radius:26px;padding:18px 12px;margin-top:18px}.qrbox img{width:min(300px,80vw);background:#fff;border-radius:16px}.qrbox .big{font-size:clamp(22px,6vw,28px);font-weight:900;line-height:1.5;color:#c2185b}
 </style></head><body><main class="wrap">
 <div id="top">
 <h1>あなただけのキャラクターを作って<br>3人のアイドルとバンドで共演しよう！</h1>
@@ -83,11 +84,12 @@ function speakCurrent(){voiceOn=true;speak(questions[step].q)}
 function stopSpeak(){voiceOn=false;if('speechSynthesis' in window)speechSynthesis.cancel()}
 function start(){
  step=0;answers=[];voiceOn=true;
+ speak(questions[0].q);
  document.getElementById('top').classList.add('hidden');
- show('quiz');render();
+ show('quiz');render(false);
 }
 function show(id){['startCard','quiz','result'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
-function render(){
+function render(announce=true){
  const Q=questions[step];
  document.getElementById('bar').style.width=(step/questions.length*100)+'%';
  document.getElementById('qnum').textContent='質問 '+(step+1)+' / '+questions.length;
@@ -95,33 +97,30 @@ function render(){
  document.getElementById('back').style.visibility=step?'visible':'hidden';
  document.getElementById('opts').innerHTML=Q.o.map((o,i)=>'<button onclick="choose('+i+')">'+o[0]+'</button>').join('');
  window.scrollTo({top:0});
- speak(Q.q);
+ if(announce)speak(Q.q);
 }
 function choose(i){answers[step]=i;step++;step<questions.length?render():finish()}
 function back(){if(step>0){step--;render()}}
-function finish(){
+function finish(presentKey){
  const score={};Object.keys(chars).forEach(k=>score[k]=0);
  answers.forEach((a,i)=>questions[i].o[a][1].forEach((k,j)=>score[k]+=3-j));
- const key=Object.keys(chars).sort((a,b)=>score[b]-score[a])[0],c=chars[key];
+ const key=presentKey||Object.keys(chars).sort((a,b)=>score[b]-score[a])[0],c=chars[key];
+ const qr=presentKey?'':'<div class="qrbox"><div class="big">あなたのスマホでこのQRを読み取ってね。<br>この動画は、あなただけのプレゼントです！</div><p><img src="assets/qr-'+key+'.png" alt="プレゼントQR"></p><p class="desc">読み取ると、この相棒と共演動画のページが開きます。</p></div>';
  document.getElementById('result').innerHTML=
   '<div class="sparkle">✨⭐✨</div>'+
-  '<div class="badge">あなただけの相棒が生まれました</div>'+
+   '<div class="badge">'+(presentKey?'あなただけへの特別なプレゼントです':'世界にひとつ、あなただけの相棒が生まれました')+'</div>'+
   '<p><img class="char" src="assets/'+key+'.webp" alt="'+c.name+'"></p>'+
   '<div class="name">'+c.name+'</div>'+
   '<p class="desc">'+c.desc+'</p>'+
   '<video src="video/'+key+'.mp4" poster="assets/'+key+'-stage.webp" controls autoplay muted loop playsinline></video>'+
-  '<p class="desc">KARDIVEXの3人との共演動画が完成しました！</p>'+
+  '<p class="desc">KARDIVEXの3人との共演動画が完成しました！</p>'+qr+
   '<div class="saveRow">'+
   '<a class="save" href="video/'+key+'.mp4" download>共演動画を保存する</a>'+
   '<a class="save sub2" href="assets/'+key+'-stage.webp" download>共演の写真を保存する</a>'+
-  '<button class="again" onclick="nextPerson()">次の人へ</button>'+
   '</div>';
  show('result');window.scrollTo({top:0});
- speak('あなただけの相棒、'+c.name+'が生まれました。KARDIVEXの3人との共演を見てみよう。');
+ if(!presentKey)speak('あなただけの相棒、'+c.name+'が生まれました。KARDIVEXの3人との共演を見てみよう。');
 }
-function nextPerson(){
- stopSpeak();
- document.getElementById('top').classList.remove('hidden');
- show('startCard');window.scrollTo({top:0});
-}
+const presentKey=new URLSearchParams(location.search).get('present');
+if(presentKey&&chars[presentKey]){document.getElementById('top').classList.add('hidden');finish(presentKey)}
 </script></body></html>
