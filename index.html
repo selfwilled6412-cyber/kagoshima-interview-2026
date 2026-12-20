@@ -6,7 +6,7 @@
 <title>あなただけのキャラクターを作ろう | 鹿児島クリエイター体験DAY</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;background:radial-gradient(circle at 15% 0,rgba(0,180,255,.28) 0,transparent 40%),radial-gradient(circle at 85% 0,rgba(255,40,80,.22) 0,transparent 40%),radial-gradient(circle at 50% 30%,rgba(150,60,255,.25) 0,transparent 55%),linear-gradient(180deg,#050816,#0a0f2e 55%,#120826);color:#fff;min-height:100dvh}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;background:#070b24;overflow-x:hidden;color:#fff;min-height:100dvh}
 .wrap{max-width:720px;margin:auto;padding:18px 14px 40px;text-align:center}
 h1{font-size:clamp(28px,7.5vw,44px);line-height:1.3;margin:12px 0 8px;text-shadow:0 0 22px rgba(0,200,255,.65)}
 .sub{font-size:clamp(16px,4.4vw,20px);opacity:.95;line-height:1.6;margin:0}
@@ -29,10 +29,10 @@ h1{font-size:clamp(28px,7.5vw,44px);line-height:1.3;margin:12px 0 8px;text-shado
 .introLine.aira b{color:#35d6ff}.introLine.reika b{color:#ff4d6d}.introLine.yura b{color:#c86bff}
 .card{background:rgba(9,13,38,.88);color:#fff;border:2px solid rgba(150,90,255,.65);box-shadow:0 0 28px rgba(120,60,255,.4);border-radius:28px;padding:22px 16px;margin-top:18px}
 .progress{height:14px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
-.bar{height:100%;background:linear-gradient(90deg,#00c8ff,#b04dff,#ff2a4d);width:0;transition:.35s;box-shadow:0 0 14px rgba(176,77,255,.8)}
+.bar{height:100%;background:linear-gradient(90deg,#00c8ff,#b04dff,#ff2a4d);width:0;box-shadow:0 0 14px rgba(176,77,255,.8)}
 .qnum{font-weight:900;color:#c86bff;margin-top:14px;font-size:19px;letter-spacing:3px;text-shadow:0 0 12px rgba(200,107,255,.7)}
 .interviewer{display:flex;align-items:stretch;gap:12px;text-align:left;margin:16px 0 6px}
-.interviewer>img{width:118px;object-fit:cover;object-position:top;border-radius:18px;flex:0 0 auto;animation:pop .45s ease both}
+.interviewer>img{width:118px;object-fit:cover;object-position:top;border-radius:18px;flex:0 0 auto;}
 .interviewer>img.aira{border:3px solid #00c8ff;box-shadow:0 0 20px rgba(0,200,255,.8)}
 .interviewer>img.reika{border:3px solid #ff2a4d;box-shadow:0 0 20px rgba(255,42,77,.8)}
 .interviewer>img.yura{border:3px solid #b04dff;box-shadow:0 0 20px rgba(176,77,255,.85)}
@@ -53,12 +53,14 @@ h1{font-size:clamp(28px,7.5vw,44px);line-height:1.3;margin:12px 0 8px;text-shado
 .groupLabel{text-align:left;font-size:22px;font-weight:900;color:#35d6ff;margin:20px 2px 10px;text-shadow:0 0 12px rgba(0,200,255,.6)}
 .opts{display:grid;grid-template-columns:1fr;gap:13px}
 button{font:inherit;cursor:pointer;border-radius:22px;padding:18px 16px;font-size:clamp(21px,5.6vw,27px);font-weight:900;background:rgba(12,18,52,.92);color:#fff;border:2px solid rgba(0,200,255,.7);box-shadow:0 0 14px rgba(0,200,255,.28);min-height:80px;width:100%}
-button:active{transform:scale(.98)}
+
 button.sel{background:linear-gradient(90deg,#0066ff,#b04dff,#ff2a4d);color:#fff;border-color:#fff;box-shadow:0 0 24px rgba(176,77,255,.85)}
 button:disabled{opacity:.4}
 .start,.again{background:linear-gradient(90deg,#0066ff,#b04dff,#ff2a4d);color:#fff;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 28px rgba(176,77,255,.8);font-size:clamp(25px,6.8vw,32px);min-height:94px;margin-top:16px;letter-spacing:2px}
 .desc{font-size:19px;line-height:1.65}
 .hidden{display:none!important}
+section.card{position:relative;z-index:1;background:#0a1030}
+#opts{min-height:10px}
 .back{background:none;border:0;box-shadow:none;color:#9fd8ff;font-size:18px;min-height:52px;margin-top:8px}
 .wordRow{display:flex;gap:10px;margin:12px 0;align-items:stretch}
 .wordRow .num{flex:0 0 46px;display:flex;align-items:center;justify-content:center;background:rgba(176,77,255,.25);border:2px solid #b04dff;color:#e6c6ff;font-size:24px;font-weight:900;border-radius:16px}
@@ -73,10 +75,10 @@ input.word::placeholder{color:rgba(255,255,255,.45)}
 .song .lyrics{font-size:clamp(20px,5.4vw,25px);font-weight:700;line-height:1.9;white-space:pre-line}
 .summary{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
 .summary span{background:rgba(0,200,255,.14);border:2px solid rgba(0,200,255,.7);color:#dff5ff;font-weight:900;border-radius:99px;padding:8px 16px;font-size:17px}
-.result img.char{width:min(320px,82vw);border-radius:24px;background:#fff;border:3px solid #b04dff;box-shadow:0 0 26px rgba(176,77,255,.7);animation:pop .7s ease both}
+.result img.char{width:min(320px,82vw);border-radius:24px;background:#fff;border:3px solid #b04dff;box-shadow:0 0 26px rgba(176,77,255,.7);}
 .result video{width:min(420px,90vw);border-radius:22px;margin-top:14px;background:#000;border:3px solid #00c8ff;box-shadow:0 0 26px rgba(0,200,255,.65)}
 @keyframes pop{0%{transform:scale(.4) rotate(-6deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
-.sparkle{font-size:34px;letter-spacing:8px;animation:tw 1s ease infinite alternate}
+.sparkle{font-size:34px;letter-spacing:8px;}
 @keyframes tw{from{opacity:.4;transform:scale(.95)}to{opacity:1;transform:scale(1.05)}}
 .name{font-size:clamp(34px,9vw,50px);font-weight:900;margin:8px;text-shadow:0 0 22px rgba(200,107,255,.8)}
 .badge{display:inline-block;background:linear-gradient(90deg,#0066ff,#b04dff,#ff2a4d);color:#fff;font-weight:900;border-radius:99px;padding:9px 20px;font-size:17px;box-shadow:0 0 20px rgba(176,77,255,.7)}
@@ -170,7 +172,7 @@ const scenes=[
  {who:'reika',line:'歌詞に入れたい言葉を3つ教えて。好きなもの、場所、気持ち、何でもいいよ。'},
  {who:'aira',line:'新しいメンバーは、ステージで何をする？歌う、ギター、キーボード、ダンス、どれがいい？'},
  {who:'all',line:'最後に、どんなステージで演奏する？ライブハウス、海の見える野外、星空、未来の街、どれがいい？'}];
-let step=0,voiceOn=true,lyricPreview=false;
+let step=0,voiceOn=true,lyricPreview=false,locked=false,advanceTimer=null;
 let ans={look:-1,personality:-1,genre:-1,words:['','',''],role:-1,stage:-1};
 let partnerName='',resultKey='';
 function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -188,7 +190,7 @@ function speakScene(){
  }
 }
 function stopSpeak(){voiceOn=false;if('speechSynthesis' in window)speechSynthesis.cancel()}
-function show(id){['startCard','quiz','result'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+function show(id){['startCard','quiz','result'].forEach(x=>{const el=document.getElementById(x);if(x!==id){el.classList.add('hidden');if(x==='result')el.innerHTML='';if(x==='quiz'){document.getElementById('opts').innerHTML='';document.getElementById('interviewer').innerHTML=''}}else el.classList.remove('hidden')});window.scrollTo({top:0})}
 function start(){
  step=0;lyricPreview=false;voiceOn=true;partnerName='';
  ans={look:-1,personality:-1,genre:-1,words:['','',''],role:-1,stage:-1};
@@ -205,10 +207,12 @@ function interviewerHtml(){
  return '<img class="'+m.cls+'" src="'+m.img+'" alt="'+m.name+'"><div class="bubble '+m.cls+'"><span class="speaker '+m.cls+'">'+m.name+'</span><span class="role">'+m.role+'</span><div class="q">'+esc(s.line)+'</div></div>';
 }
 function optButtons(list,key,fn){
- return '<div class="opts">'+list.map((o,i)=>'<button class="'+(ans[key]===i?'sel':'')+'" onclick="'+fn+'('+i+')">'+esc(o[0])+'</button>').join('')+'</div>';
+ return '<div class="opts" data-group="'+key+'">'+list.map((o,i)=>'<button type="button" data-i="'+i+'" class="'+(ans[key]===i?'sel':'')+'" onclick="'+fn+'('+i+',this)">'+esc(o[0])+'</button>').join('')+'</div>';
 }
 function render(){
+ locked=false;if(advanceTimer){clearTimeout(advanceTimer);advanceTimer=null}
  lyricPreview=false;
+ document.getElementById('opts').innerHTML='';document.getElementById('interviewer').innerHTML='';
  document.getElementById('bar').style.width=(step/scenes.length*100)+'%';
  document.getElementById('qnum').textContent='場面 '+(step+1)+' / '+scenes.length;
  document.getElementById('interviewer').innerHTML=interviewerHtml();
@@ -233,15 +237,15 @@ function render(){
  window.scrollTo({top:0});
  speakScene();
 }
-function refreshScene1(){renderKeepVoice()}
-function renderKeepVoice(){const v=voiceOn;render();voiceOn=v;if(!v)stopSpeak();else if('speechSynthesis' in window)speechSynthesis.cancel()}
-function pickLook(i){ans.look=i;renderKeepVoice()}
-function pickPersonality(i){ans.personality=i;renderKeepVoice()}
-function next(){step++;render()}
-function advance(){setTimeout(()=>{step++;step<scenes.length?render():finish()},320)}
-function pickGenre(i){ans.genre=i;renderKeepVoice();advance()}
-function pickRole(i){ans.role=i;renderKeepVoice();advance()}
-function pickStage(i){ans.stage=i;renderKeepVoice();advance()}
+function markSel(btn){if(!btn)return;const g=btn.closest('.opts');if(g)g.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b===btn))}
+function pickLook(i,btn){ans.look=i;markSel(btn);const n=document.getElementById('nextBtn');if(n)n.disabled=!(ans.look>=0&&ans.personality>=0)}
+function pickPersonality(i,btn){ans.personality=i;markSel(btn);const n=document.getElementById('nextBtn');if(n)n.disabled=!(ans.look>=0&&ans.personality>=0)}
+function next(){if(locked)return;locked=true;step++;render()}
+function advance(){if(advanceTimer)return;advanceTimer=setTimeout(()=>{advanceTimer=null;step++;step<scenes.length?render():finish()},350)}
+function pickOne(key,i,btn){if(locked)return;locked=true;ans[key]=i;markSel(btn);const g=btn&&btn.closest('.opts');if(g)g.querySelectorAll('button').forEach(b=>b.disabled=true);advance()}
+function pickGenre(i,btn){pickOne('genre',i,btn)}
+function pickRole(i,btn){pickOne('role',i,btn)}
+function pickStage(i,btn){pickOne('stage',i,btn)}
 function chipWord(w){
  for(let i=0;i<3;i++){const el=document.getElementById('word'+i);if(!el.value.trim()){el.value=w;return}}
  document.getElementById('word2').value=w;
@@ -277,7 +281,7 @@ function submitWords(){
 function songHtml(song){
  return '<div class="song"><div class="songLabel">あなたと作った曲</div><div class="title">'+esc(song.title)+'</div><div class="lyrics">'+esc(song.lyrics)+'</div></div>';
 }
-function back(){
+function back(){if(advanceTimer){clearTimeout(advanceTimer);advanceTimer=null}locked=false;
  if(lyricPreview){render();return}
  if(step>0){step--;render()}
 }
