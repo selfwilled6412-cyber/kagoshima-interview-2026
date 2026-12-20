@@ -118,7 +118,7 @@ a.save.sub2{background:rgba(12,18,52,.92);color:#fff;border:2px solid #00c8ff}
 <div class="qnum" id="qnum"></div>
 <div class="interviewer" id="interviewer"></div>
 <div class="voiceRow">
-<button onclick="speakScene()">🔊 もう一度聞く</button>
+<button onclick="speakScene(true)">🔊 もう一度聞く</button>
 <button onclick="stopSpeak()">音を止める</button>
 </div>
 <div id="opts"></div>
@@ -172,14 +172,17 @@ const scenes=[
  {who:'reika',line:'歌詞に入れたい言葉を3つ教えて。好きなもの、場所、気持ち、何でもいいよ。'},
  {who:'aira',line:'新しいメンバーは、ステージで何をする？歌う、ギター、キーボード、ダンス、どれがいい？'},
  {who:'all',line:'最後に、どんなステージで演奏する？ライブハウス、海の見える野外、星空、未来の街、どれがいい？'}];
-let step=0,voiceOn=true,lyricPreview=false,locked=false,advanceTimer=null;
+let step=0,voiceOn=true,lyricPreview=false,locked=false,advanceTimer=null,sceneToken=0,spokenToken=-1;
 let ans={look:-1,personality:-1,genre:-1,words:['','',''],role:-1,stage:-1};
 let partnerName='',resultKey='';
 function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function utter(text,m){const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=m.rate;u.pitch=m.pitch;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));if(v)u.voice=v;return u}
 function speak(text,m){if(!voiceOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();speechSynthesis.speak(utter(text,m))}
-function speakScene(){
- voiceOn=true;if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
+function speakScene(force){
+ if(force)voiceOn=true;
+ if(!voiceOn||!('speechSynthesis' in window))return;
+ if(!force&&spokenToken===sceneToken)return;
+ spokenToken=sceneToken;speechSynthesis.cancel();
  const s=scenes[step];
  if(s.who==='all'){
   speechSynthesis.speak(utter('最後に、どんなステージで演奏する？',members.aira));
@@ -211,6 +214,7 @@ function optButtons(list,key,fn){
 }
 function render(){
  locked=false;if(advanceTimer){clearTimeout(advanceTimer);advanceTimer=null}
+ sceneToken++;if('speechSynthesis' in window)speechSynthesis.cancel();
  lyricPreview=false;
  document.getElementById('opts').innerHTML='';document.getElementById('interviewer').innerHTML='';
  document.getElementById('bar').style.width=(step/scenes.length*100)+'%';
@@ -238,8 +242,9 @@ function render(){
  speakScene();
 }
 function markSel(btn){if(!btn)return;const g=btn.closest('.opts');if(g)g.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b===btn))}
-function pickLook(i,btn){ans.look=i;markSel(btn);const n=document.getElementById('nextBtn');if(n)n.disabled=!(ans.look>=0&&ans.personality>=0)}
-function pickPersonality(i,btn){ans.personality=i;markSel(btn);const n=document.getElementById('nextBtn');if(n)n.disabled=!(ans.look>=0&&ans.personality>=0)}
+function scene1Ready(){const n=document.getElementById('nextBtn');const ok=ans.look>=0&&ans.personality>=0;if(n){n.disabled=!ok;n.textContent=ok?'この子で決める！つぎへ進むよ':'見た目と性格を選んでね'}if(ok&&!locked){locked=true;advanceTimer=setTimeout(()=>{advanceTimer=null;step=1;render()},700)}}
+function pickLook(i,btn){if(locked)return;ans.look=i;markSel(btn);scene1Ready()}
+function pickPersonality(i,btn){if(locked)return;ans.personality=i;markSel(btn);scene1Ready()}
 function next(){if(locked)return;locked=true;step++;render()}
 function advance(){if(advanceTimer)return;advanceTimer=setTimeout(()=>{advanceTimer=null;step++;step<scenes.length?render():finish()},350)}
 function pickOne(key,i,btn){if(locked)return;locked=true;ans[key]=i;markSel(btn);const g=btn&&btn.closest('.opts');if(g)g.querySelectorAll('button').forEach(b=>b.disabled=true);advance()}
@@ -268,7 +273,7 @@ function makeSong(words,genreIdx){
 function submitWords(){
  const words=[0,1,2].map(i=>document.getElementById('word'+i).value.trim());
  if(words.some(w=>!w)){alert('言葉を3つ入れてね。好きなもの、場所、気持ち、何でもOK！');return}
- ans.words=words;lyricPreview=true;
+ ans.words=words;lyricPreview=true;sceneToken++;spokenToken=sceneToken;
  const song=makeSong(words,ans.genre);
  document.getElementById('bar').style.width='60%';
  document.getElementById('qnum').textContent='場面 3 / 5　歌詞ができたよ！';
