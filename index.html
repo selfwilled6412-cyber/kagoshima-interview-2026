@@ -124,16 +124,21 @@ function showVideo(){
  document.getElementById('result').innerHTML=
   '<div class="sparkle">✨⭐✨</div>'+
   '<div class="badge">'+c.name+'とKARDIVEXの共演です</div>'+
-  '<video id="costarVideo" src="video/'+key+'.mp4" poster="assets/'+key+'-stage.webp" controls autoplay muted loop playsinline></video>'+
+  '<p class="desc">合成予備版・音付き16秒以上（本命のリアルタイム生成とは別版です）</p>'+
+  '<video id="costarVideo" src="video16/'+key+'.mp4" poster="assets/'+key+'-stage.webp" controls autoplay playsinline></video>'+
+  '<div class="voiceRow"><button onclick="playVideo()">音付きで再生</button><button onclick="resetVideo()">最初から再生</button></div>'+
   '<p class="desc">KARDIVEXの3人との共演動画が完成しました！</p>'+qr+
   '<div class="saveRow">'+
-  '<a class="save" href="video/'+key+'.mp4" download>共演動画を保存する</a>'+
+  '<a class="save" href="video16/'+key+'.mp4" download>共演動画を保存する（音付き16秒以上）</a>'+
   '<a class="save sub2" href="assets/'+key+'-stage.webp" download>共演の写真を保存する</a>'+
-  '</div>';
+  '</div><button class="back" onclick="resetApp()">はじめに戻る（リセット）</button>';
  show('result');window.scrollTo({top:0});
  const v=document.getElementById('costarVideo');
  if(v){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}
 }
+function playVideo(){const v=document.getElementById('costarVideo');if(v){v.muted=false;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}}
+function resetVideo(){const v=document.getElementById('costarVideo');if(v){v.pause();v.currentTime=0;v.muted=false;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}}
+function resetApp(){stopSpeak();const v=document.getElementById('costarVideo');if(v)v.pause();step=0;answers=[];currentKey=null;currentPresent=false;document.getElementById('top').classList.remove('hidden');show('startCard');window.scrollTo({top:0})}
 const presentKey=new URLSearchParams(location.search).get('present');
 if(presentKey&&chars[presentKey]){document.getElementById('top').classList.add('hidden');finish(presentKey)}
 </script></body></html>
