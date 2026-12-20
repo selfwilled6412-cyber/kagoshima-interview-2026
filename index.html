@@ -16,7 +16,7 @@ button:hover,button:focus{background:#ffe3ee;transform:translateY(-2px)}button:a
 .name{font-size:clamp(32px,6vw,48px);font-weight:900;margin:8px}.desc{font-size:20px;line-height:1.7}
 .hidden{display:none}.back{background:none;border:0;color:#7a5af8;font-size:17px;min-height:auto;padding:10px}
 </style></head><body><main class="wrap">
-<h1>あなたの相棒を見つけよう</h1><p class="sub">5つの質問に答えるだけ。<br>答えから、あなたにぴったりの相棒が決まります。</p>
+<h1>自分だけの相棒を作ろう</h1><p class="sub">5つの質問に答えるだけ。<br>答えから、あなただけのオリジナルキャラクターが生まれます。</p>
 <div class="hero" id="hero"></div>
 <section class="card" id="startCard"><p class="desc">相棒が決まったら、KARDIVEXの3人との共演を見てみよう。</p><button class="start" onclick="start()">はじめる</button></section>
 <section class="card hidden" id="quiz"><div class="progress"><div class="bar" id="bar"></div></div><div class="qnum" id="qnum"></div><div class="q" id="qtext"></div><div class="opts" id="opts"></div><button class="back" id="back" onclick="back()">← ひとつ戻る</button></section>
@@ -54,6 +54,6 @@ function finish(){const score={};Object.keys(chars).forEach(k=>score[k]=0);
  answers.forEach((a,i)=>questions[i].o[a][1].forEach((k,j)=>score[k]+=3-j));
  const key=Object.keys(chars).sort((a,b)=>score[b]-score[a])[0],c=chars[key];
  const video=`<video src="video/${key}.mp4" poster="assets/${key}-stage.webp" controls autoplay muted loop playsinline></video><p class="desc">KARDIVEXの3人との共演動画が完成しました！</p>`;
- document.getElementById('result').innerHTML=`<div class="qnum">あなたの答えから相棒が決まりました</div><img class="char" src="assets/${key}.webp" alt="${c.name}"><div class="name">${c.name}</div><p class="desc">${c.desc}</p>${video}<p><button class="again" onclick="start()">次の人へ（はじめから）</button></p>`;
+ document.getElementById('result').innerHTML=`<div class="qnum">あなただけの相棒が生まれました</div><img class="char" src="assets/${key}.webp" alt="${c.name}"><div class="name">${c.name}</div><p class="desc">${c.desc}</p>${video}<p><button class="again" onclick="start()">次の人へ（はじめから）</button></p>`;
  show('result');window.scrollTo({top:0,behavior:'smooth'})}
 </script></body></html>
