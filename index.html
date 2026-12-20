@@ -33,11 +33,11 @@ a.save.sub2{background:#fff;color:#2b2140;border:3px solid #2b2140}
 </style></head><body><main class="wrap">
 <div id="top">
 <h1>あなただけのキャラクターを作って<br>3人のアイドルとバンドで共演しよう！</h1>
-<p class="sub">質問は5つだけ。あなたの答えから世界にひとつだけのオリジナルキャラクターが生まれて、アイドルバンド KARDIVEX の3人と一緒にステージで踊ります。</p>
+<p class="sub">質問は5つだけ。あなたの答えに合う相棒を10種類のキャラクターから選び、準備済みのKARDIVEX共演映像を楽しめます。</p>
 <img class="hero" src="assets/kardivex3.jpg?v=3" alt="KARDIVEXの3人">
 </div>
 <section class="card" id="startCard">
-<p class="desc">どんな相棒が生まれるかは、答えてからのお楽しみ。<br>音が出るので、まわりに気をつけてね。</p>
+<p class="desc">どんな相棒が選ばれるかは、答えてからのお楽しみ。<br>音が出るので、まわりに気をつけてね。</p>
 <button class="start" onclick="start()">はじめる</button>
 </section>
 <section class="card hidden" id="quiz">
@@ -70,7 +70,7 @@ const questions=[
  {q:'好きな色や景色は？',o:[['緑の森と滝',['island','mushroom']],['星空と夜',['comet','moon','snow']],['夕焼けのあたたかい色',['lantern','tapioca','mushroom']],['虹色',['rain','music','tapioca','book']]]},
  {q:'どんな音楽が好き？',o:[['かっこいいロック',['music','lantern','comet']],['やさしい癒しの音',['island','rain','moon']],['物語みたいな音楽',['book','snow','mushroom']],['楽しいポップ',['tapioca','music','rain']]]},
  {q:'どのステージで踊りたい？',o:[['お祭りのステージ',['lantern','music']],['森の中のステージ',['island','mushroom','book']],['雪のステージ',['snow','moon','comet']],['かわいいカフェ',['tapioca','book','rain']]]}];
-let step=0,answers=[],voiceOn=true;
+let step=0,answers=[],voiceOn=true,lastChoice=0;
 function speak(text){
  if(!voiceOn||!('speechSynthesis' in window))return;
  speechSynthesis.cancel();
@@ -83,7 +83,7 @@ function speak(text){
 function speakCurrent(){voiceOn=true;speak(questions[step].q)}
 function stopSpeak(){voiceOn=false;if('speechSynthesis' in window)speechSynthesis.cancel()}
 function start(){
- step=0;answers=[];voiceOn=true;
+ step=0;answers=[];voiceOn=true;lastChoice=0;currentKey=null;currentPresent=false;
  speak(questions[0].q);
  document.getElementById('top').classList.add('hidden');
  show('quiz');render(false);
@@ -99,7 +99,11 @@ function render(announce=true){
  window.scrollTo({top:0});
  if(announce)speak(Q.q);
 }
-function choose(i){answers[step]=i;step++;step<questions.length?render():finish()}
+function choose(i){
+ const now=Date.now();
+ if(step>=questions.length||now-lastChoice<450||!questions[step].o[i])return;
+ lastChoice=now;answers[step]=i;step++;step<questions.length?render():finish();
+}
 function back(){if(step>0){step--;render()}}
 let currentKey=null,currentPresent=false;
 function finish(presentKey){
@@ -109,30 +113,46 @@ function finish(presentKey){
  currentKey=key;currentPresent=!!presentKey;
  document.getElementById('result').innerHTML=
   '<div class="sparkle">✨⭐✨</div>'+
-   '<div class="badge">'+(presentKey?'あなただけへの特別なプレゼントです':'世界にひとつ、あなただけの相棒が生まれました')+'</div>'+
+   '<div class="badge">'+(presentKey?'あなただけへの特別なプレゼントです':'あなたにぴったりの相棒が見つかりました')+'</div>'+
   '<p><img class="char" src="assets/'+key+'.webp" alt="'+c.name+'"></p>'+
   '<div class="name">'+c.name+'</div>'+
   '<p class="desc">'+c.desc+'</p>'+
-  '<div class="saveRow"><button class="start" onclick="showVideo()">共演動画を見る</button></div>';
+  '<div class="saveRow"><button class="start" onclick="showVideo()">共演動画を見る</button><button class="back" onclick="resetExperience()">次の体験者へ</button></div>';
  show('result');window.scrollTo({top:0});
- if(!presentKey)speak('あなただけの相棒、'+c.name+'が生まれました。KARDIVEXの3人との共演を見てみよう。');
+ if(!presentKey)speak('あなたにぴったりの相棒、'+c.name+'が見つかりました。KARDIVEXの3人との共演を見てみよう。');
 }
 function showVideo(){
  const key=currentKey,c=chars[key];
- if(!key)return;
- const qr=currentPresent?'':'<div class="qrbox"><div class="big">あなたのスマホでこのQRを読み取ってね。<br>この動画は、あなただけのプレゼントです！</div><p><img src="assets/qr-'+key+'.png" alt="プレゼントQR"></p><p class="desc">読み取ると、この相棒と共演動画のページが開きます。</p></div>';
+ if(!key||document.getElementById('costarVideo'))return;
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ const qr=currentPresent?'':'<div class="qrbox"><div class="big">あなたのスマホでこのQRを読み取ってね。<br>選ばれた共演動画をスマホで楽しめます！</div><p><img src="assets/qr-'+key+'.png" alt="プレゼントQR"></p><p class="desc">読み取ると、この相棒と共演動画のページが開きます。</p></div>';
  document.getElementById('result').innerHTML=
   '<div class="sparkle">✨⭐✨</div>'+
   '<div class="badge">'+c.name+'とKARDIVEXの共演です</div>'+
-  '<video id="costarVideo" src="video/'+key+'.mp4" poster="assets/'+key+'-stage.webp" controls autoplay muted loop playsinline></video>'+
-  '<p class="desc">KARDIVEXの3人との共演動画が完成しました！</p>'+qr+
+  '<video id="costarVideo" src="video/'+key+'.mp4" poster="assets/'+key+'-stage.webp" controls loop playsinline preload="auto"></video>'+
+  '<p class="desc">選ばれた相棒とKARDIVEXの準備済み共演映像です。</p>'+qr+
   '<div class="saveRow">'+
   '<a class="save" href="video/'+key+'.mp4" download>共演動画を保存する</a>'+
   '<a class="save sub2" href="assets/'+key+'-stage.webp" download>共演の写真を保存する</a>'+
-  '</div>';
+  '<button class="again" onclick="resetExperience()">次の体験者へ</button>'+
+  '</div><p id="videoStatus" class="desc" role="status" aria-live="polite"></p>';
  show('result');window.scrollTo({top:0});
  const v=document.getElementById('costarVideo');
- if(v){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}
+ if(v){
+  const status=document.getElementById('videoStatus');
+  v.muted=false;v.volume=1;
+  v.addEventListener('error',()=>{status.textContent='動画を読み込めません。通信を確認するか、上の保存リンクから開いてください。'});
+  const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{status.textContent='再生ボタンを押すと、音付きで共演動画を楽しめます。'});
+  v.addEventListener('playing',()=>{status.textContent='';});
+ }
+}
+function resetExperience(){
+ stopSpeak();const video=document.getElementById('costarVideo');if(video)video.pause();
+ document.getElementById('result').innerHTML='';
+ step=0;answers=[];lastChoice=0;currentKey=null;currentPresent=false;
+ const url=new URL(location.href);url.searchParams.delete('present');
+ try{history.replaceState(null,'',url.pathname+url.search+url.hash)}catch(e){}
+ document.getElementById('top').classList.remove('hidden');show('startCard');window.scrollTo({top:0});
 }
 const presentKey=new URLSearchParams(location.search).get('present');
 if(presentKey&&chars[presentKey]){document.getElementById('top').classList.add('hidden');finish(presentKey)}
