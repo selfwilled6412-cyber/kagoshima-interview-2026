@@ -110,20 +110,20 @@ function finish(){
 function showResult(key,presentMode){
  const c=chars[key];
  document.getElementById('top').classList.add('hidden');
- const qr=presentMode?'':'<div class="qrbox"><div class="big">このQRをお客様のスマホで読み取ってね。<br>動画を持って帰れます！</div><p><img src="assets/qr-'+key+'.png" alt="プレゼントQR"></p><p class="desc">読み取ると、この相棒と共演動画のページが開きます。</p></div>';
+ const qr=presentMode?'':'<div class="qrbox"><div class="big">あなたのスマホでこのQRを読み取ってね。<br>この動画は、あなただけのプレゼントです！</div><p><img src="assets/qr-'+key+'.png" alt="プレゼントQR"></p><p class="desc">読み取ると、この相棒と共演動画のページが開きます。</p></div>';
  document.getElementById('result').innerHTML=
   '<div class="sparkle">✨⭐✨</div>'+
-  '<div class="badge">'+(presentMode?'あなたの相棒と共演動画のプレゼントです':'あなただけの相棒が生まれました')+'</div>'+
+  '<div class="badge">'+(presentMode?'あなただけへの特別なプレゼントです':'世界にひとつ、あなただけの相棒が生まれました')+'</div>'+
   '<p><img class="char" src="assets/'+key+'.webp" alt="'+c.name+'"></p>'+
   '<div class="name">'+c.name+'</div>'+
   '<p class="desc">'+c.desc+'</p>'+
+  qr+
   '<video src="video/'+key+'.mp4" poster="assets/'+key+'-stage.webp" controls autoplay muted loop playsinline></video>'+
   '<p class="desc">KARDIVEXの3人との共演動画が完成しました！</p>'+
-  qr+
   '<div class="saveRow">'+
   '<a class="save" href="video/'+key+'.mp4" download>共演動画を保存する</a>'+
   '<a class="save sub2" href="assets/'+key+'-stage.webp" download>共演の写真を保存する</a>'+
-  '<button class="again" onclick="nextPerson()">'+(presentMode?'自分でも作ってみる':'次の人へ')+'</button>'+
+  (presentMode?'<button class="again" onclick="nextPerson()">自分でも作ってみる</button>':'')+
   '</div>';
  show('result');window.scrollTo({top:0});
 }
